@@ -26,6 +26,22 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool verClave = false;
+  bool cargando = false;
+  Future<void> iniciarSesion() async {
+  setState(() {
+    cargando = true;
+  });
+
+  await Future.delayed(
+    const Duration(seconds: 2),
+  );
+
+  if (!mounted) return;
+
+  setState(() {
+    cargando = false;
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +59,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
 
-            const SizedBox(height: 30),
+
 
             const TextField(
               decoration: InputDecoration(
@@ -74,15 +90,23 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
 
-            const SizedBox(height: 24),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: null,
-                child: const Text('Entrar'),
+                onPressed: cargando ? null : iniciarSesion,
+                child: cargando
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text('Entrar'),
               ),
             ),
+
+            
           ],
         ),
       ),
