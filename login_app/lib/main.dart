@@ -116,6 +116,8 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
+    context.read<LoginProvider>().guardarCorreo(correo);
+
     context.read<LoginProvider>().setCargando(false);
 
     Navigator.pushReplacement(
@@ -131,86 +133,94 @@ class _LoginPageState extends State<LoginPage> {
     final loginProvider = context.watch<LoginProvider>();
 
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Iniciar sesión',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: 400,
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            TextField(
-              controller: correoController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Correo electrónico',
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            TextField(
-              controller: claveController,
-              obscureText: !loginProvider.verClave,
-              decoration: InputDecoration(
-                labelText: 'Contraseña',
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    context
-                        .read<LoginProvider>()
-                        .cambiarVisibilidadClave();
-                  },
-                  icon: Icon(
-                    loginProvider.verClave
-                        ? Icons.visibility_off
-                        : Icons.visibility,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Iniciar sesión',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
+
+                  const SizedBox(height: 30),
+
+                  TextField(
+                    controller: correoController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Correo electrónico',
+                      hintText: 'ejemplo@correo.com',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  TextField(
+                    controller: claveController,
+                    obscureText: !loginProvider.verClave,
+                    decoration: InputDecoration(
+                      labelText: 'Contraseña',
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          context
+                              .read<LoginProvider>()
+                              .cambiarVisibilidadClave();
+                        },
+                        icon: Icon(
+                          loginProvider.verClave
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  TextField(
+                    controller: confirmarClaveController,
+                    obscureText: !loginProvider.verClave,
+                    decoration: const InputDecoration(
+                      labelText: 'Confirmar contraseña',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  ElevatedButton(
+                    onPressed:
+                        !camposLlenos || loginProvider.cargando
+                            ? null
+                            : iniciarSesion,
+                    child:
+                        loginProvider.cargando
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Entrar'),
+                  ),
+                ],
               ),
             ),
-
-            const SizedBox(height: 16),
-
-            TextField(
-              controller: confirmarClaveController,
-              obscureText: !loginProvider.verClave,
-              decoration: const InputDecoration(
-                labelText: 'Confirmar contraseña',
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed:
-                    !camposLlenos || loginProvider.cargando
-                        ? null
-                        : iniciarSesion,
-                child:
-                    loginProvider.cargando
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Text('Entrar'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -222,14 +232,17 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final correo = context.watch<LoginProvider>().correo;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
       ),
-      body: const Center(
+      body: Center(
         child: Text(
-          '¡Inicio de sesión exitoso!',
-          style: TextStyle(
+          'Hola, $correo',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
