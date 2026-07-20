@@ -25,6 +25,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  bool verClave = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,11 +54,23 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            const TextField(
-              obscureText: true,
+            TextField(
+              obscureText: !verClave,
               decoration: InputDecoration(
                 labelText: 'Contraseña',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      verClave = !verClave;
+                    });
+                  },
+                  icon: Icon(
+                    verClave
+                        ? Icons.visibility_off
+                        : Icons.visibility,
+                  ),
+                ),
               ),
             ),
 
