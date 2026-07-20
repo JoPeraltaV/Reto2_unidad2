@@ -33,13 +33,44 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  // Controllers de los 3 campos.
+  final correoController = TextEditingController();
   final claveController = TextEditingController();
   final confirmarClaveController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+
+    // Cada vez que escribimos o borramos algo,
+    // actualizamos la pantalla para revisar
+    // si el botón debe activarse o desactivarse.
+    correoController.addListener(actualizarPantalla);
+    claveController.addListener(actualizarPantalla);
+    confirmarClaveController.addListener(actualizarPantalla);
+  }
+
+  void actualizarPantalla() {
+    setState(() {});
+  }
+
+  // Devuelve true solamente si los 3 campos tienen contenido.
+  bool get camposLlenos {
+    return correoController.text.trim().isNotEmpty &&
+        claveController.text.isNotEmpty &&
+        confirmarClaveController.text.isNotEmpty;
+  }
+
+  @override
   void dispose() {
+    correoController.removeListener(actualizarPantalla);
+    claveController.removeListener(actualizarPantalla);
+    confirmarClaveController.removeListener(actualizarPantalla);
+
+    correoController.dispose();
     claveController.dispose();
     confirmarClaveController.dispose();
+
     super.dispose();
   }
 
@@ -47,6 +78,7 @@ class _LoginPageState extends State<LoginPage> {
     final clave = claveController.text;
     final confirmarClave = confirmarClaveController.text;
 
+    // Validamos que ambas contraseñas sean iguales.
     if (clave != confirmarClave) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -57,6 +89,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
+    // Activamos la carga usando Provider.
     context.read<LoginProvider>().setCargando(true);
 
     await Future.delayed(
@@ -65,8 +98,10 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
+    // Terminamos la carga.
     context.read<LoginProvider>().setCargando(false);
 
+    // Navegamos hacia Home.
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -77,6 +112,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // watch escucha cambios del Provider.
     final loginProvider = context.watch<LoginProvider>();
 
     return Scaffold(
@@ -95,8 +131,11 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 30),
 
-            const TextField(
-              decoration: InputDecoration(
+            // CAMPO CORREO
+            TextField(
+              controller: correoController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
                 labelText: 'Correo electrónico',
                 border: OutlineInputBorder(),
               ),
@@ -104,6 +143,7 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
+            // CAMPO CONTRASEÑA
             TextField(
               controller: claveController,
               obscureText: !loginProvider.verClave,
@@ -112,6 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   onPressed: () {
+                    // read ejecuta una acción del Provider.
                     context
                         .read<LoginProvider>()
                         .cambiarVisibilidadClave();
@@ -127,6 +168,7 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
+            // CAMPO CONFIRMAR CONTRASEÑA
             TextField(
               controller: confirmarClaveController,
               obscureText: !loginProvider.verClave,
@@ -138,13 +180,17 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 24),
 
+            // BOTÓN ENTRAR
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
+                // Si falta algún campo o está cargando,
+                // el botón queda deshabilitado.
                 onPressed:
-                    loginProvider.cargando
+                    !camposLlenos || loginProvider.cargando
                         ? null
                         : iniciarSesion,
+
                 child:
                     loginProvider.cargando
                         ? const SizedBox(
