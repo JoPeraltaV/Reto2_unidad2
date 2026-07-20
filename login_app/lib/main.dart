@@ -27,21 +27,29 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   bool verClave = false;
   bool cargando = false;
+
   Future<void> iniciarSesion() async {
-  setState(() {
-    cargando = true;
-  });
+    setState(() {
+      cargando = true;
+    });
 
-  await Future.delayed(
-    const Duration(seconds: 2),
-  );
+    await Future.delayed(
+      const Duration(seconds: 2),
+    );
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  setState(() {
-    cargando = false;
-  });
-}
+    setState(() {
+      cargando = false;
+    });
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HomePage(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
 
-
+            const SizedBox(height: 30),
 
             const TextField(
               decoration: InputDecoration(
@@ -90,6 +98,8 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
 
+            const SizedBox(height: 24),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -105,9 +115,29 @@ class _LoginPageState extends State<LoginPage> {
                     : const Text('Entrar'),
               ),
             ),
-
-            
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Home'),
+      ),
+      body: const Center(
+        child: Text(
+          '¡Inicio de sesión exitoso!',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
