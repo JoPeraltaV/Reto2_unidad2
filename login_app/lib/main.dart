@@ -33,7 +33,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool verClave = false;
   bool cargando = false;
 
   Future<void> iniciarSesion() async {
@@ -61,6 +60,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final loginProvider = context.watch<LoginProvider>();
+
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(24),
@@ -87,18 +88,18 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 16),
 
             TextField(
-              obscureText: !verClave,
+              obscureText: !loginProvider.verClave,
               decoration: InputDecoration(
                 labelText: 'Contraseña',
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   onPressed: () {
-                    setState(() {
-                      verClave = !verClave;
-                    });
+                    context
+                        .read<LoginProvider>()
+                        .cambiarVisibilidadClave();
                   },
                   icon: Icon(
-                    verClave
+                    loginProvider.verClave
                         ? Icons.visibility_off
                         : Icons.visibility,
                   ),
