@@ -33,12 +33,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool cargando = false;
-
   Future<void> iniciarSesion() async {
-    setState(() {
-      cargando = true;
-    });
+    context.read<LoginProvider>().setCargando(true);
 
     await Future.delayed(
       const Duration(seconds: 2),
@@ -46,9 +42,7 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
-    setState(() {
-      cargando = false;
-    });
+    context.read<LoginProvider>().setCargando(false);
 
     Navigator.pushReplacement(
       context,
@@ -112,16 +106,20 @@ class _LoginPageState extends State<LoginPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: cargando ? null : iniciarSesion,
-                child: cargando
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text('Entrar'),
+                onPressed:
+                    loginProvider.cargando
+                        ? null
+                        : iniciarSesion,
+                child:
+                    loginProvider.cargando
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text('Entrar'),
               ),
             ),
           ],
