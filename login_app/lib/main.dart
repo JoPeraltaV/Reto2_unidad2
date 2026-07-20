@@ -33,7 +33,30 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final claveController = TextEditingController();
+  final confirmarClaveController = TextEditingController();
+
+  @override
+  void dispose() {
+    claveController.dispose();
+    confirmarClaveController.dispose();
+    super.dispose();
+  }
+
   Future<void> iniciarSesion() async {
+    final clave = claveController.text;
+    final confirmarClave = confirmarClaveController.text;
+
+    if (clave != confirmarClave) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Las contraseñas no coinciden'),
+        ),
+      );
+
+      return;
+    }
+
     context.read<LoginProvider>().setCargando(true);
 
     await Future.delayed(
@@ -82,6 +105,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 16),
 
             TextField(
+              controller: claveController,
               obscureText: !loginProvider.verClave,
               decoration: InputDecoration(
                 labelText: 'Contraseña',
@@ -98,6 +122,17 @@ class _LoginPageState extends State<LoginPage> {
                         : Icons.visibility,
                   ),
                 ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            TextField(
+              controller: confirmarClaveController,
+              obscureText: !loginProvider.verClave,
+              decoration: const InputDecoration(
+                labelText: 'Confirmar contraseña',
+                border: OutlineInputBorder(),
               ),
             ),
 
