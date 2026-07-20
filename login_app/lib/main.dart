@@ -33,7 +33,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // Controllers de los 3 campos.
   final correoController = TextEditingController();
   final claveController = TextEditingController();
   final confirmarClaveController = TextEditingController();
@@ -42,9 +41,6 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
 
-    // Cada vez que escribimos o borramos algo,
-    // actualizamos la pantalla para revisar
-    // si el botón debe activarse o desactivarse.
     correoController.addListener(actualizarPantalla);
     claveController.addListener(actualizarPantalla);
     confirmarClaveController.addListener(actualizarPantalla);
@@ -54,11 +50,20 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {});
   }
 
-  // Devuelve true solamente si los 3 campos tienen contenido.
   bool get camposLlenos {
     return correoController.text.trim().isNotEmpty &&
         claveController.text.isNotEmpty &&
         confirmarClaveController.text.isNotEmpty;
+  }
+
+  bool correoValido(String correo) {
+    final expresionRegular = RegExp(
+      r'^[\w\.-]+@[\w\.-]+\.\w{2,}$',
+    );
+
+    return expresionRegular.hasMatch(
+      correo.trim(),
+    );
   }
 
   @override
@@ -75,21 +80,34 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> iniciarSesion() async {
+    final correo = correoController.text.trim();
     final clave = claveController.text;
     final confirmarClave = confirmarClaveController.text;
 
-    // Validamos que ambas contraseñas sean iguales.
-    if (clave != confirmarClave) {
+    if (!correoValido(correo)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Las contraseñas no coinciden'),
+          content: Text(
+            'Ingresa un correo electrónico válido',
+          ),
         ),
       );
 
       return;
     }
 
-    // Activamos la carga usando Provider.
+    if (clave != confirmarClave) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Las contraseñas no coinciden',
+          ),
+        ),
+      );
+
+      return;
+    }
+
     context.read<LoginProvider>().setCargando(true);
 
     await Future.delayed(
@@ -98,10 +116,8 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
-    // Terminamos la carga.
     context.read<LoginProvider>().setCargando(false);
 
-    // Navegamos hacia Home.
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -112,7 +128,6 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    // watch escucha cambios del Provider.
     final loginProvider = context.watch<LoginProvider>();
 
     return Scaffold(
@@ -131,7 +146,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 30),
 
-            // CAMPO CORREO
             TextField(
               controller: correoController,
               keyboardType: TextInputType.emailAddress,
@@ -143,7 +157,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            // CAMPO CONTRASEÑA
             TextField(
               controller: claveController,
               obscureText: !loginProvider.verClave,
@@ -152,7 +165,6 @@ class _LoginPageState extends State<LoginPage> {
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
                   onPressed: () {
-                    // read ejecuta una acción del Provider.
                     context
                         .read<LoginProvider>()
                         .cambiarVisibilidadClave();
@@ -168,7 +180,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            // CAMPO CONFIRMAR CONTRASEÑA
             TextField(
               controller: confirmarClaveController,
               obscureText: !loginProvider.verClave,
@@ -180,17 +191,13 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 24),
 
-            // BOTÓN ENTRAR
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                // Si falta algún campo o está cargando,
-                // el botón queda deshabilitado.
                 onPressed:
                     !camposLlenos || loginProvider.cargando
                         ? null
                         : iniciarSesion,
-
                 child:
                     loginProvider.cargando
                         ? const SizedBox(
